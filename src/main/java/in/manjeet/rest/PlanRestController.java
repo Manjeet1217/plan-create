@@ -3,7 +3,6 @@ package in.manjeet.rest;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,11 +20,15 @@ import in.manjeet.service.PlanService;
 @RestController
 public class PlanRestController {
 
-	@Autowired
-	private PlanService planService;
 	
-	@Autowired
-	private AppProperties appProps;
+	private PlanService planService;
+		
+	private Map<String, String> messages;
+	
+	public PlanRestController(PlanService planService, AppProperties appProps) {
+		this.planService= planService;
+		this.messages=appProps.getMessages();
+	}
 	
 	@GetMapping("/categories")
 	public ResponseEntity<Map<Integer, String>> planCategories(){
@@ -41,7 +44,6 @@ public class PlanRestController {
 		
 		String responseMsg ="";
 		
-		Map<String, String> messages = appProps.getMessages();
 			
 		boolean isSaved = planService.savePlan(plan);
 		
@@ -76,8 +78,6 @@ public class PlanRestController {
 	public ResponseEntity<String> updatePlan(@RequestBody Plan plan){
 		boolean isUpdated = planService.updatePlan(plan);
 		
-		Map<String,String> messages = appProps.getMessages();
-		
 		String msg = "";
 		if(isUpdated) {
 			msg = messages.get("planUpdateSucc");
@@ -92,8 +92,6 @@ public class PlanRestController {
 	public ResponseEntity<String> deletePlan(@PathVariable Integer planId){
 		
 		boolean isDeleted = planService.deletePlanById(planId);
-		
-		Map<String,String> messages = appProps.getMessages();
 		
 		String msg ="";
 		
@@ -110,8 +108,6 @@ public class PlanRestController {
 	public ResponseEntity<String> statusChange(@PathVariable Integer planId, @PathVariable String status){
 		
 		String msg = "";
-		
-		Map<String,String> messages = appProps.getMessages();
 		
 		boolean isStatusChanged = planService.planStatusChange(planId, status);
 		
